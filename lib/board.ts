@@ -52,6 +52,8 @@ export interface Radar {
 
 /** Lowest TVL an early (below-the-floor) protocol may have to be scored: the snapshot's own lower bound is $5M. */
 const EARLY_MIN_TVL = 5_000_000;
+/** Multiplier on the priority blend of a plan with no positive expected value. */
+const NEGATIVE_EV_PENALTY = 0.75;
 
 /** Percentile position (0 to 1) of each value within a list, ties sharing the lower rank. */
 function percentRanks(values: number[]): number[] {
@@ -137,7 +139,9 @@ export function buildRadar(snapshot: Snapshot): Radar {
   const perDollar = percentRanks(rows.map((r) => r.plan.ev_per_dollar));
   const perHour = percentRanks(rows.map((r) => r.plan.ev_per_hour));
   rows.forEach((r, i) => {
-    r.priority = Math.round(100 * (0.4 * perDollar[i]! + 0.3 * perHour[i]! + 0.3 * (r.value.confidence / 90)));
+    const blend = 0.4 * perDollar[i]! + 0.3 * perHour[i]! + 0.3 * (r.value.confidence / 90);
+    // A plan whose expected payout does not cover its cost is cut by a quarter, so every plan that pays outranks the ones that do not.
+    r.priority = Math.round(100 * blend * (r.plan.net_ev_usd > 0 ? 1 : NEGATIVE_EV_PENALTY));
   });
   const byPriority = [...rows].sort((a, b) => b.priority - a.priority || a.rank - b.rank);
   byPriority.forEach((r, i) => {
