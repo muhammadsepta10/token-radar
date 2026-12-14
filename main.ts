@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { FAMILIES, FARM_WEEKS, FLOAT_AT_LAUNCH, DEPOSITOR_SHARE_OF_POOL, HOURLY_VALUE_USD, CAPITAL_COST_APY, DILUTION_PER_GROWTH, GAS_USD, DEFAULT_GAS_USD } from './lib/assumptions.ts';
 import { boardIssue, buildRadar, familyLabels } from './lib/board.ts';
 import type { Radar } from './lib/board.ts';
+import { outputIssue } from './lib/gate.ts';
 import { parseSnapshot } from './lib/snapshot.ts';
 import type { Snapshot } from './lib/snapshot.ts';
 import { buildDossier } from './vendor/makefun-board.ts';
@@ -103,6 +104,10 @@ for (const name of shots) if (!IMAGE_NAME.test(name)) fail(`screenshots/${name}:
 
 // The dossier goes last: the scorer rebuilds it from this directory and compares bytes.
 writeFileSync(join(out, 'dossier.json'), buildDossier(out, { text_max_bytes: TEXT_MAX_BYTES, screenshots: SCREENSHOT_CAPS, dashboard: DASHBOARD_CAPS }));
+
+// The same file rows the sealed gate runs, so a run the scorer would refuse stops here with the reason.
+const outIssue = outputIssue(out);
+if (outIssue !== null) fail(`the output would fail the gate: ${outIssue}`);
 
 const c = radar.counts;
 process.stdout.write(

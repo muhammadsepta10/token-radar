@@ -78,7 +78,7 @@ function matches(r) {
 }
 function visible() {
   var f = SORTS[S.sort] || SORTS.rank, d = dirOf();
-  return rows.filter(matches).sort(function (a, b) { var x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : a.rank - b.rank) * d; });
+  return rows.filter(matches).sort(function (a, b) { var x = f(a), y = f(b); return x < y ? -d : x > y ? d : a.rank - b.rank; });
 }
 function counts(key) {
   var m = {};
