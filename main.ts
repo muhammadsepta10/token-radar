@@ -110,7 +110,13 @@ const outIssue = outputIssue(out);
 if (outIssue !== null) fail(`the output would fail the gate: ${outIssue}`);
 
 const c = radar.counts;
+const money = (x: number): string => (x >= 1e9 ? `$${(x / 1e9).toFixed(2)}B` : `$${(x / 1e6).toFixed(1)}M`);
+const best = [...radar.rows].sort((a, b) => a.priority_rank - b.priority_rank).slice(0, 5);
 process.stdout.write(
   `token radar: ${c.protocols} protocols, ${c.no_token} record no token, ${c.watchlist} on the watchlist, ${radar.rows.length} rows scored (${c.early} early), ${c.live_peers} live-token peers\n` +
+    `token radar: top by value ${radar.rows
+      .slice(0, 3)
+      .map((r) => `${r.name} ${money(r.implied_value_usd)}`)
+      .join(', ')}; best farms ${best.map((r) => `${r.name} (${r.grade}, net ${Math.round(r.plan.net_ev_usd)})`).join(', ')}\n` +
     `token radar: wrote board.json, data.js, dashboard/, screenshots/ (${shots.length}) and dossier.json to ${out}\n`,
 );

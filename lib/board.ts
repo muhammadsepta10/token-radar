@@ -2,7 +2,7 @@
 // rule: rank 1 is the most valuable), then add the farm-priority score that tells a reader which plan to start
 // with once cost, time and confidence are weighed in. Also holds the same checks the sealed gate runs.
 
-import { FAMILIES, familyOf } from './assumptions.ts';
+import { FAMILIES } from './assumptions.ts';
 import { planFarm } from './farm.ts';
 import type { FarmPlan } from './farm.ts';
 import { buildPeers } from './peers.ts';
@@ -198,5 +198,3 @@ export function familyLabels(): Record<string, string> {
   for (const [key, params] of Object.entries(FAMILIES)) out[key] = params.label;
   return out;
 }
-
-export { familyOf };
